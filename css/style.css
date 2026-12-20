@@ -1,0 +1,10 @@
+/*
+ * Пользовательские стили сайта LinguaWay.
+ * Основное оформление — утилиты Bootstrap 5.3,
+ * здесь только то, чего нет в Bootstrap.
+ */
+
+:root {
+    --brand-primary: #2b59c3;
+    --brand-accent: #f5a623;
+}

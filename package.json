@@ -1,0 +1,17 @@
+{
+  "name": "webdev-exam-language-school",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Сайт языковой школы — экзаменационный проект по дисциплине «Основы веб-технологий»",
+  "scripts": {
+    "lint:html": "htmlhint \"*.html\"",
+    "lint:js": "eslint js",
+    "lint": "npm run lint:html && npm run lint:js"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
+    "htmlhint": "^1.9.2"
+  }
+}

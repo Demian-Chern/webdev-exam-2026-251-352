@@ -1,0 +1,9 @@
+# IDE
+.idea/
+.vscode/
+
+# Node
+node_modules/
+
+# Материалы задания
+*.docx
