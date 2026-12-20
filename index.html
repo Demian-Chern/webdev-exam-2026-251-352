@@ -268,7 +268,76 @@
             </div>
         </section>
 
-        <!-- Секции главной страницы: репетиторы -->
+        <!-- Репетиторы: фильтры, таблица (заполняется из API) и кнопка заявки -->
+        <section class="py-5 bg-body-tertiary" id="tutors">
+            <div class="container">
+                <h2 class="mb-4">Наши репетиторы</h2>
+
+                <!-- Форма поиска репетиторов: таблица обновляется сразу при изменении полей -->
+                <form class="row g-2 mb-4" id="tutors-search-form" role="search">
+                    <div class="col-12 col-md-4">
+                        <label class="form-label" for="tutor-search-language">Язык</label>
+                        <select class="form-select" id="tutor-search-language" name="language">
+                            <option value="" selected>Все языки</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <label class="form-label" for="tutor-search-level">Уровень</label>
+                        <select class="form-select" id="tutor-search-level" name="level">
+                            <option value="" selected>Любой уровень</option>
+                            <option value="Beginner">Начальный</option>
+                            <option value="Intermediate">Средний</option>
+                            <option value="Advanced">Продвинутый</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <label class="form-label" for="tutor-search-experience">Опыт от, лет</label>
+                        <input class="form-control" type="number" id="tutor-search-experience" name="experience"
+                            min="0" max="50" step="1" placeholder="Например, 5">
+                    </div>
+                </form>
+
+                <!-- Таблица репетиторов: строки добавляются скриптом -->
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle bg-body" id="tutors-table">
+                        <thead class="table-light">
+                            <tr>
+                                <th scope="col">
+                                    <span class="visually-hidden">Фото</span>
+                                </th>
+                                <th scope="col">Имя</th>
+                                <th scope="col">Уровень</th>
+                                <th scope="col" class="d-none d-md-table-cell">Говорит на языках</th>
+                                <th scope="col" class="text-nowrap">Опыт, лет</th>
+                                <th scope="col" class="text-nowrap">Ставка, ₽/час</th>
+                                <th scope="col" class="text-end">
+                                    <span class="visually-hidden">Выбор</span>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody id="tutors-table-body">
+                            <tr>
+                                <td colspan="7" class="text-center text-body-secondary py-4">
+                                    <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+                                    Загрузка репетиторов…
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Кнопка заявки к репетитору: становится активной после выбора репетитора в таблице -->
+                <div class="d-flex flex-column flex-sm-row align-items-sm-center gap-2">
+                    <button class="btn btn-success" type="button" id="tutor-order-button" disabled>
+                        <i class="bi bi-calendar-plus" aria-hidden="true"></i>
+                        Оформить занятие с репетитором
+                    </button>
+                    <span class="text-body-secondary small" id="tutor-order-hint">
+                        Сначала выберите репетитора в таблице
+                    </span>
+                </div>
+            </div>
+        </section>
     </main>
 
     <!-- Футер: контакты и ссылки на соцсети -->
