@@ -206,7 +206,69 @@
             </div>
         </section>
 
-        <!-- Секции главной страницы: курсы, репетиторы -->
+        <!-- Предлагаемые курсы: поиск, таблица (заполняется из API) и пагинация -->
+        <section class="py-5" id="courses">
+            <div class="container">
+                <h2 class="mb-4">Наши курсы</h2>
+
+                <!-- Форма поиска курсов по названию и уровню -->
+                <form class="row g-2 mb-4" id="courses-search-form" role="search">
+                    <div class="col-12 col-md-7">
+                        <label class="visually-hidden" for="course-search-name">Название курса</label>
+                        <input class="form-control" type="search" id="course-search-name" name="name"
+                            placeholder="Поиск по названию курса">
+                    </div>
+                    <div class="col-8 col-md-3">
+                        <label class="visually-hidden" for="course-search-level">Уровень</label>
+                        <select class="form-select" id="course-search-level" name="level">
+                            <option value="" selected>Все уровни</option>
+                            <option value="Beginner">Начальный</option>
+                            <option value="Intermediate">Средний</option>
+                            <option value="Advanced">Продвинутый</option>
+                        </select>
+                    </div>
+                    <div class="col-4 col-md-2 d-grid">
+                        <button class="btn btn-primary" type="submit">
+                            <i class="bi bi-search" aria-hidden="true"></i>
+                            Найти
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Таблица курсов: строки добавляются скриптом -->
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle" id="courses-table">
+                        <thead class="table-light">
+                            <tr>
+                                <th scope="col">Название</th>
+                                <th scope="col">Уровень</th>
+                                <th scope="col" class="d-none d-md-table-cell">Преподаватель</th>
+                                <th scope="col" class="d-none d-lg-table-cell">Описание</th>
+                                <th scope="col" class="text-nowrap">Длительность</th>
+                                <th scope="col" class="text-end">
+                                    <span class="visually-hidden">Действия</span>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody id="courses-table-body">
+                            <tr>
+                                <td colspan="6" class="text-center text-body-secondary py-4">
+                                    <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+                                    Загрузка курсов…
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Пагинация курсов: кнопки страниц добавляются скриптом -->
+                <nav aria-label="Страницы списка курсов">
+                    <ul class="pagination justify-content-center mb-0" id="courses-pagination"></ul>
+                </nav>
+            </div>
+        </section>
+
+        <!-- Секции главной страницы: репетиторы -->
     </main>
 
     <!-- Футер: контакты и ссылки на соцсети -->
