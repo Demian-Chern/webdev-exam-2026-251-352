@@ -29,3 +29,30 @@ html {
     height: 56px;
     font-size: 1.5rem;
 }
+
+/* Приветственный блок: градиент в цветах шапки */
+.hero {
+    background: linear-gradient(135deg, #0d6efd 0%, #0a3d91 100%);
+}
+
+/* Фото репетитора в таблице (или заглушка, если фото нет) */
+.tutor-photo {
+    width: 48px;
+    height: 48px;
+    object-fit: cover;
+}
+
+/* Описание курса в таблице обрезается до двух строк, полный текст — в tooltip */
+.course-description {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    max-width: 320px;
+}
+
+/* Выбранную строку курса или репетитора подсвечивает скрипт классом table-active */
+#courses-table tbody tr,
+#tutors-table tbody tr {
+    cursor: pointer;
+}
