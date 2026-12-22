@@ -5,6 +5,7 @@
 import { getTutors } from './api.js';
 import { showNotification } from './notifications.js';
 import { levelLabel } from './labels.js';
+import { openTutorOrder } from './order-form.js';
 
 const tableBody = document.getElementById('tutors-table-body');
 const filterForm = document.getElementById('tutors-search-form');
@@ -142,6 +143,13 @@ tableBody.addEventListener('click', (event) => {
     const row = event.target.closest('tr[data-tutor-id]');
     if (row) {
         selectTutor(Number(row.dataset.tutorId));
+    }
+});
+
+orderButton.addEventListener('click', () => {
+    const tutor = getSelectedTutor();
+    if (tutor) {
+        openTutorOrder(tutor);
     }
 });
 

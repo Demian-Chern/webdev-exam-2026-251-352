@@ -2,7 +2,8 @@
  * Расчёт стоимости заявки. Чистые функции без обращения к DOM.
  *
  * Стоимость = ((цена за час × часы × выходной/праздник) + утро + вечер) × студенты,
- * затем проценты автоматических опций, затем опции-чекбоксы (подключаются позже).
+ * затем проценты автоматических опций и опций-чекбоксов (применяются по очереди
+ * к текущей сумме), затем фиксированные доплаты чекбоксов.
  */
 export const WEEKEND_MULTIPLIER = 1.5;
 export const MORNING_SURCHARGE = 400;
@@ -10,6 +11,11 @@ export const EVENING_SURCHARGE = 1000;
 export const EARLY_DISCOUNT = 0.1;
 export const GROUP_DISCOUNT = 0.15;
 export const INTENSIVE_SURCHARGE = 0.2;
+export const SUPPLEMENTARY_PER_STUDENT = 2000;
+export const PERSONALIZED_PER_WEEK = 1500;
+export const EXCURSIONS_SURCHARGE = 0.25;
+export const ASSESSMENT_FEE = 300;
+export const INTERACTIVE_SURCHARGE = 0.5;
 export const GROUP_MIN_STUDENTS = 5;
 export const INTENSIVE_MIN_HOURS_PER_WEEK = 5;
 
@@ -78,9 +84,12 @@ export function isIntensiveCourse(hoursPerWeek) {
 /**
  * Считает итоговую стоимость и сообщает, какие автоматические опции применены.
  * @param {{feePerHour: number, hours: number, date: string, time: string,
- *          students: number, hoursPerWeek?: number}} input
+ *          students: number, hoursPerWeek?: number, weeks?: number,
+ *          extras?: Object<string, boolean>}} input extras — выбранные чекбоксы
  */
-export function calculatePrice({ feePerHour, hours, date, time, students, hoursPerWeek = 0 }) {
+export function calculatePrice({
+    feePerHour, hours, date, time, students, hoursPerWeek = 0, weeks = 1, extras = {},
+}) {
     const multiplier = isWeekendOrHoliday(date) ? WEEKEND_MULTIPLIER : 1;
     let total = (feePerHour * hours * multiplier + morningSurcharge(time) + eveningSurcharge(time))
         * students;
@@ -98,6 +107,21 @@ export function calculatePrice({ feePerHour, hours, date, time, students, hoursP
     }
     if (options.group) {
         total *= 1 - GROUP_DISCOUNT;
+    }
+    if (extras.excursions) {
+        total *= 1 + EXCURSIONS_SURCHARGE;
+    }
+    if (extras.interactive) {
+        total *= 1 + INTERACTIVE_SURCHARGE;
+    }
+    if (extras.supplementary) {
+        total += SUPPLEMENTARY_PER_STUDENT * students;
+    }
+    if (extras.personalized) {
+        total += PERSONALIZED_PER_WEEK * weeks;
+    }
+    if (extras.assessment) {
+        total += ASSESSMENT_FEE;
     }
     return { total: Math.round(total), options };
 }
