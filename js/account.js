@@ -1,7 +1,8 @@
 /*
- * Личный кабинет: таблица заявок с пагинацией и окно «Подробнее».
+ * Личный кабинет: таблица заявок с пагинацией, просмотр, изменение и удаление.
  */
-import { getCourses, getOrders, getTutors } from './api.js';
+import { deleteOrder, getCourses, getOrders, getTutors } from './api.js';
+import { openOrderEdit } from './order-form.js';
 import { showNotification } from './notifications.js';
 import { PAGE_SIZE, getPageCount, getPageItems, renderPagination } from './pagination.js';
 import { formatDate, formatTime, getCourseEndDate, timeToMinutes } from './format.js';
@@ -14,11 +15,14 @@ const modalTitle = document.getElementById('details-modal-title');
 const detailsList = document.getElementById('details-list');
 const optionsList = document.getElementById('details-options');
 const totalOutput = document.getElementById('details-total');
+const deleteModalElement = document.getElementById('delete-modal');
+const deleteButton = document.getElementById('delete-confirm-button');
 
 let orders = [];
 let courses = new Map();
 let tutors = new Map();
 let currentPage = 1;
+let orderToDelete = null;
 
 const formatPrice = (price) => `${price.toLocaleString('ru-RU')} ₽`;
 const percent = (share) => `${share * 100}%`;
@@ -44,18 +48,31 @@ function orderNumber(order) {
     return orders.indexOf(order) + 1;
 }
 
+/** Кнопка действия; на узких экранах остаётся только иконка. */
+function createActionButton(order, action, label, iconName, color) {
+    const button = createElement('button', '', `btn btn-sm btn-outline-${color} text-nowrap`);
+    button.type = 'button';
+    button.dataset.orderId = order.id;
+    button.dataset.action = action;
+    button.title = label;
+    button.setAttribute('aria-label', label);
+    const icon = createElement('i', '', `bi ${iconName}`);
+    icon.setAttribute('aria-hidden', 'true');
+    button.append(icon, createElement('span', label, 'd-none d-lg-inline ms-1'));
+    return button;
+}
+
 function createOrderRow(order) {
     const row = document.createElement('tr');
 
-    const actionCell = createElement('td', '', 'text-end');
-    const detailsButton = createElement('button', '', 'btn btn-sm btn-outline-primary text-nowrap');
-    detailsButton.type = 'button';
-    detailsButton.dataset.orderId = order.id;
-    detailsButton.dataset.action = 'details';
-    const icon = createElement('i', '', 'bi bi-eye me-1');
-    icon.setAttribute('aria-hidden', 'true');
-    detailsButton.append(icon, 'Подробнее');
-    actionCell.append(detailsButton);
+    const actions = createElement('div', '', 'd-flex justify-content-end gap-1');
+    actions.append(
+        createActionButton(order, 'details', 'Подробнее', 'bi-eye', 'primary'),
+        createActionButton(order, 'edit', 'Изменить', 'bi-pencil', 'secondary'),
+        createActionButton(order, 'delete', 'Удалить', 'bi-trash', 'danger'),
+    );
+    const actionCell = document.createElement('td');
+    actionCell.append(actions);
 
     row.append(
         createElement('td', orderNumber(order)),
@@ -202,11 +219,45 @@ async function loadOrders() {
     }
 }
 
+function editOrder(order) {
+    const course = courses.get(order.course_id);
+    const tutor = tutors.get(order.tutor_id);
+    if (order.course_id ? !course : !tutor) {
+        showNotification('Курс или репетитор этой заявки больше недоступен.', 'warning');
+        return;
+    }
+    openOrderEdit(order, { course, tutor }, loadOrders);
+}
+
+function askDelete(order) {
+    orderToDelete = order;
+    bootstrap.Modal.getOrCreateInstance(deleteModalElement).show();
+}
+
+async function confirmDelete() {
+    deleteButton.disabled = true;
+    try {
+        await deleteOrder(orderToDelete.id);
+        orders = orders.filter((order) => order !== orderToDelete);
+        render();
+        showNotification('Заявка удалена.', 'success');
+    } catch (error) {
+        showNotification(error.message, 'danger');
+    } finally {
+        bootstrap.Modal.getOrCreateInstance(deleteModalElement).hide();
+        deleteButton.disabled = false;
+    }
+}
+
+const actions = { details: showDetails, edit: editOrder, delete: askDelete };
+
 tableBody.addEventListener('click', (event) => {
-    const button = event.target.closest('button[data-action="details"]');
+    const button = event.target.closest('button[data-action]');
     if (button) {
-        showDetails(orders.find((order) => order.id === Number(button.dataset.orderId)));
+        const order = orders.find((item) => item.id === Number(button.dataset.orderId));
+        actions[button.dataset.action](order);
     }
 });
+deleteButton.addEventListener('click', confirmDelete);
 
 loadOrders();

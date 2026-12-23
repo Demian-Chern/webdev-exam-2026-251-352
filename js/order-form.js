@@ -1,8 +1,8 @@
 /*
- * Модальное окно заявки: оформление заявки на курс или к репетитору.
+ * Модальное окно заявки: оформление заявки на курс или к репетитору и редактирование.
  * Заполняет поля, считает стоимость и отправляет заявку в API.
  */
-import { createOrder } from './api.js';
+import { createOrder, updateOrder } from './api.js';
 import { showNotification } from './notifications.js';
 import { calculatePrice, toIsoDate } from './pricing.js';
 import { formatDate, formatTime, getCourseEndDate, timeToMinutes } from './format.js';
@@ -33,7 +33,8 @@ const extraNames = ['supplementary', 'personalized', 'excursions', 'assessment',
 // Время начала занятий с репетитором: каждый час с 9:00 до 20:00
 const TUTOR_START_HOURS = Array.from({ length: 12 }, (_, i) => i + 9);
 
-// Что оформляется: { kind: 'course', course } или { kind: 'tutor', tutor }
+// Что оформляется: { kind: 'course', course } или { kind: 'tutor', tutor }.
+// При редактировании добавляются order (исходная заявка) и onSaved
 let current = null;
 
 /** Дата без времени в формате YYYY-MM-DD из строки API вида 2026-12-01T09:00:00. */
@@ -89,6 +90,7 @@ function currentPrice() {
         hoursPerWeek: isCourse ? current.course.week_length : 0,
         weeks: isCourse ? current.course.total_length : 1,
         extras: selectedExtras(),
+        registeredAt: current.order?.created_at ? new Date(current.order.created_at) : new Date(),
     });
 }
 
@@ -151,6 +153,8 @@ function showFieldsFor(kind) {
 }
 
 function resetForm(kind) {
+    current = null;
+    submitButton.textContent = 'Отправить';
     form.reset();
     form.classList.remove('was-validated');
     idInput.value = '';
@@ -165,6 +169,22 @@ function resetForm(kind) {
 
 /** Открывает окно для оформления заявки на выбранный курс. */
 export function openCourseOrder(course) {
+    fillCourseForm(course);
+    showModal();
+}
+
+/** Открывает окно для оформления занятий с выбранным репетитором. */
+export function openTutorOrder(tutor) {
+    fillTutorForm(tutor);
+    showModal();
+}
+
+function showModal() {
+    updateTotal();
+    bootstrap.Modal.getOrCreateInstance(modalElement).show();
+}
+
+function fillCourseForm(course) {
     resetForm('course');
     current = { kind: 'course', course };
     modalTitle.textContent = 'Оформление заявки на курс';
@@ -184,25 +204,59 @@ export function openCourseOrder(course) {
         placeholder,
         ...dates.map((date) => new Option(formatDate(date), date)),
     );
-
-    updateTotal();
-    bootstrap.Modal.getOrCreateInstance(modalElement).show();
 }
 
-/** Открывает окно для оформления занятий с выбранным репетитором. */
-export function openTutorOrder(tutor) {
+function fillTutorForm(tutor) {
     resetForm('tutor');
     current = { kind: 'tutor', tutor };
     modalTitle.textContent = 'Оформление занятий с репетитором';
     tutorIdInput.value = tutor.id;
     teacherInput.value = tutor.name;
     dateInput.min = toIsoDate(new Date());
-
-    updateTotal();
-    bootstrap.Modal.getOrCreateInstance(modalElement).show();
 }
 
-/** Тело POST-запроса: заполнено только одно из полей course_id и tutor_id, второе равно 0. */
+/** Выбирает значение в списке; если такого варианта нет, добавляет его. */
+function selectValue(select, value, label = value) {
+    if (![...select.options].some((option) => option.value === value)) {
+        select.add(new Option(label, value));
+    }
+    select.value = value;
+}
+
+/**
+ * Открывает то же окно для изменения заявки.
+ * @param {Object} order заявка из API
+ * @param {{course?: Object, tutor?: Object}} subject курс или репетитор этой заявки
+ * @param {() => void} onSaved вызывается после успешного сохранения
+ */
+export function openOrderEdit(order, { course, tutor }, onSaved) {
+    if (order.course_id) {
+        fillCourseForm(course);
+        // Дата заявки могла уже пройти или пропасть из расписания курса
+        selectValue(dateSelect, order.date_start, formatDate(order.date_start));
+    } else {
+        fillTutorForm(tutor);
+        if (order.date_start < dateInput.min) {
+            dateInput.min = order.date_start;
+        }
+        dateInput.value = order.date_start;
+        hoursInput.value = order.duration;
+    }
+    Object.assign(current, { order, onSaved });
+    idInput.value = order.id;
+    modalTitle.textContent = 'Редактирование заявки';
+    submitButton.textContent = 'Сохранить';
+
+    personsInput.value = order.persons;
+    extraNames.forEach((name) => {
+        form.elements[name].checked = Boolean(order[name]);
+    });
+    onDateChange();
+    selectValue(timeSelect, order.time_start.slice(0, 5));
+    showModal();
+}
+
+/** Тело POST- и PUT-запроса: заполнено только одно из полей course_id и tutor_id, второе равно 0. */
 function buildOrder(price) {
     const isCourse = current.kind === 'course';
     return {
@@ -229,10 +283,18 @@ async function onSubmit(event) {
     }
 
     submitButton.disabled = true;
+    const { order, onSaved } = current;
     try {
-        await createOrder(buildOrder(price));
+        if (order) {
+            await updateOrder(order.id, buildOrder(price));
+        } else {
+            await createOrder(buildOrder(price));
+        }
         bootstrap.Modal.getOrCreateInstance(modalElement).hide();
-        showNotification('Заявка успешно оформлена. Посмотреть её можно в личном кабинете.', 'success');
+        showNotification(order
+            ? 'Изменения в заявке сохранены.'
+            : 'Заявка успешно оформлена. Посмотреть её можно в личном кабинете.', 'success');
+        onSaved?.();
     } catch (error) {
         showNotification(error.message, 'danger');
     } finally {

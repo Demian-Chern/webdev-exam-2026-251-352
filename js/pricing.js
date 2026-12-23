@@ -85,17 +85,19 @@ export function isIntensiveCourse(hoursPerWeek) {
  * Считает итоговую стоимость и сообщает, какие автоматические опции применены.
  * @param {{feePerHour: number, hours: number, date: string, time: string,
  *          students: number, hoursPerWeek?: number, weeks?: number,
- *          extras?: Object<string, boolean>}} input extras — выбранные чекбоксы
+ *          extras?: Object<string, boolean>, registeredAt?: Date}} input
+ *          extras — выбранные чекбоксы, registeredAt — когда оформлена заявка
  */
 export function calculatePrice({
     feePerHour, hours, date, time, students, hoursPerWeek = 0, weeks = 1, extras = {},
+    registeredAt = new Date(),
 }) {
     const multiplier = isWeekendOrHoliday(date) ? WEEKEND_MULTIPLIER : 1;
     let total = (feePerHour * hours * multiplier + morningSurcharge(time) + eveningSurcharge(time))
         * students;
 
     const options = {
-        early: isEarlyRegistration(date),
+        early: isEarlyRegistration(date, registeredAt),
         group: isGroupEnrollment(students),
         intensive: isIntensiveCourse(hoursPerWeek),
     };
