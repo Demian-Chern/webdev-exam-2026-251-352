@@ -4,7 +4,8 @@
  */
 import { createOrder } from './api.js';
 import { showNotification } from './notifications.js';
-import { calculatePrice, parseIsoDate, toIsoDate } from './pricing.js';
+import { calculatePrice, toIsoDate } from './pricing.js';
+import { formatDate, formatTime, getCourseEndDate, timeToMinutes } from './format.js';
 
 const modalElement = document.getElementById('order-modal');
 const modalTitle = document.getElementById('order-modal-title');
@@ -40,23 +41,6 @@ function datePart(dateTime) {
     return dateTime.slice(0, 10);
 }
 
-/** 2026-12-01 → 01.12.2026 */
-function formatDate(isoDate) {
-    const [year, month, day] = isoDate.split('-');
-    return `${day}.${month}.${year}`;
-}
-
-function formatTime(totalMinutes) {
-    const hours = String(Math.floor(totalMinutes / 60) % 24).padStart(2, '0');
-    const minutes = String(totalMinutes % 60).padStart(2, '0');
-    return `${hours}:${minutes}`;
-}
-
-function timeToMinutes(time) {
-    const [hours, minutes] = time.split(':').map(Number);
-    return hours * 60 + minutes;
-}
-
 /** Уникальные даты начала курса, которые ещё не прошли, по возрастанию. */
 export function getCourseStartDates(course) {
     const today = toIsoDate(new Date());
@@ -70,13 +54,6 @@ function getCourseTimes(course, isoDate) {
         .filter((dateTime) => datePart(dateTime) === isoDate)
         .map((dateTime) => dateTime.slice(11, 16))
         .sort();
-}
-
-/** Дата окончания курса: дата начала плюс количество недель курса. */
-function getCourseEndDate(course, isoDate) {
-    const end = parseIsoDate(isoDate);
-    end.setDate(end.getDate() + course.total_length * 7);
-    return toIsoDate(end);
 }
 
 function selectedDate() {

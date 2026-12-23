@@ -51,7 +51,39 @@
             </div>
         </div>
 
-        <!-- Таблица заявок с пагинацией -->
+        <!-- Заявки пользователя: таблица (заполняется из API) и пагинация -->
+        <section class="py-4" id="orders">
+            <div class="container">
+                <h1 class="h2 mb-4">Мои заявки</h1>
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle" id="orders-table">
+                        <thead class="table-light">
+                            <tr>
+                                <th scope="col">№</th>
+                                <th scope="col">Курс или репетитор</th>
+                                <th scope="col" class="d-none d-md-table-cell">Дата занятий</th>
+                                <th scope="col" class="d-none d-sm-table-cell">Стоимость</th>
+                                <th scope="col" class="text-end">Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody id="orders-table-body">
+                            <tr>
+                                <td colspan="5" class="text-center text-body-secondary py-4">
+                                    <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+                                    Загрузка заявок…
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Пагинация заявок: кнопки страниц добавляются скриптом -->
+                <nav aria-label="Страницы списка заявок">
+                    <ul class="pagination justify-content-center mb-0" id="orders-pagination"></ul>
+                </nav>
+            </div>
+        </section>
     </main>
 
     <!-- Футер: контакты и ссылки на соцсети -->
@@ -62,9 +94,38 @@
         </div>
     </footer>
 
+    <!-- Модальное окно «Подробнее»: только просмотр, содержимое заполняет скрипт -->
+    <div class="modal fade" id="details-modal" tabindex="-1" aria-labelledby="details-modal-title" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white" data-bs-theme="dark">
+                    <h2 class="modal-title h5" id="details-modal-title">Заявка</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+                </div>
+
+                <div class="modal-body">
+                    <dl class="row mb-0" id="details-list"></dl>
+
+                    <h3 class="h6 mt-3">Скидки и надбавки</h3>
+                    <ul class="list-group mb-3" id="details-options"></ul>
+
+                    <div class="d-flex justify-content-between align-items-center border-top pt-3">
+                        <span class="fw-semibold">Итоговая стоимость:</span>
+                        <output class="fs-4 fw-bold text-primary" id="details-total">0 ₽</output>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Закрыть</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
         crossorigin="anonymous"></script>
+    <script type="module" src="js/account.js"></script>
 </body>
 
 </html>
