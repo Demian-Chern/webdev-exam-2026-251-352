@@ -4,6 +4,19 @@
  */
 const HIDE_DELAY_MS = 5000;
 
+/** Закрывает уведомление через HIDE_DELAY_MS. */
+function hideLater(alert) {
+    setTimeout(() => {
+        // Если пользователь уже закрыл уведомление, элемента в DOM нет
+        if (alert.isConnected) {
+            bootstrap.Alert.getOrCreateInstance(alert).close();
+        }
+    }, HIDE_DELAY_MS);
+}
+
+// Приветственные уведомления из разметки тоже исчезают сами
+document.querySelectorAll('#notifications .alert').forEach(hideLater);
+
 /**
  * Показывает уведомление.
  * @param {string} message текст (вставляется как текст, не как HTML)
@@ -28,11 +41,5 @@ export function showNotification(message, type = 'info') {
     alert.append(closeButton);
 
     area.append(alert);
-
-    setTimeout(() => {
-        // Если пользователь уже закрыл уведомление, элемента в DOM нет
-        if (alert.isConnected) {
-            bootstrap.Alert.getOrCreateInstance(alert).close();
-        }
-    }, HIDE_DELAY_MS);
+    hideLater(alert);
 }
